@@ -2,7 +2,12 @@
 
 [Nederlands](README.nl.md)
 
+[Watch the local replay · 64 s](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/identity-passkeys.en.mp4)
+· [Read the transcript](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/identity-passkeys.en.json)
+
 A caseworker registers two passkeys. The municipality removes one device. Only the remaining device can confirm replacement enrolment.
+
+![Local outcomes in order · identity-passkeys](walkthrough.en.gif)
 
 ## Run the case
 

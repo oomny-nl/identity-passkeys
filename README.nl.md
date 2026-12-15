@@ -2,7 +2,12 @@
 
 [English](README.md)
 
+[Bekijk de lokale proef · 64 s](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/identity-passkeys.nl.mp4)
+· [Lees de stappen](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/identity-passkeys.nl.json)
+
 Een medewerker registreert twee passkeys. De gemeente verwijdert één apparaat. Alleen het overgebleven apparaat kan de vervanging bevestigen.
+
+![De stappen van de lokale proef · identity-passkeys](walkthrough.nl.gif)
 
 ## Zelf uitvoeren
 
