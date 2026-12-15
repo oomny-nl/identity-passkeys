@@ -1,11 +1,12 @@
-# Een verloren apparaat en een reservepasskey
+![Oomny · Passkeyherstel](assets/cover.nl.svg)
 
-[English](README.md)
+# Wat als een medewerker een apparaat verliest?
 
-[Bekijk de lokale proef · 64 s](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/identity-passkeys.nl.mp4)
-· [Lees de stappen](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/identity-passkeys.nl.json)
+[English](README.md) · [Alle demo’s](https://github.com/oomny-nl/identity-2027/blob/main/README.nl.md)
 
 Een medewerker registreert twee passkeys. De gemeente verwijdert één apparaat. Alleen het overgebleven apparaat kan de vervanging bevestigen.
+
+[Bekijk de samenvatting · 64 s](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/identity-passkeys.nl.mp4) · [Lees de stappen](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/identity-passkeys.nl.json)
 
 ![De stappen van de lokale proef · identity-passkeys](walkthrough.nl.gif)
 

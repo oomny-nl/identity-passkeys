@@ -1,11 +1,12 @@
-# A lost device and a spare passkey
+![Oomny · Passkey recovery](assets/cover.en.svg)
 
-[Nederlands](README.nl.md)
+# What if a caseworker loses a device?
 
-[Watch the local replay · 64 s](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/identity-passkeys.en.mp4)
-· [Read the transcript](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/identity-passkeys.en.json)
+[Nederlands](README.nl.md) · [All demos](https://github.com/oomny-nl/identity-2027)
 
-A caseworker registers two passkeys. The municipality removes one device. Only the remaining device can confirm replacement enrolment.
+A caseworker registers two passkeys. The municipality removes one device. Only the remaining device can confirm registration of a replacement.
+
+[Watch the summary · 64 s](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/identity-passkeys.en.mp4) · [Read the transcript](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/identity-passkeys.en.json)
 
 ![Local outcomes in order · identity-passkeys](walkthrough.en.gif)
 
