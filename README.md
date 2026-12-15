@@ -1,4 +1,4 @@
-![Oomny · Passkey recovery](assets/cover.en.svg)
+![Lindevoort · Passkey recovery](assets/cover.en.svg)
 
 # What if a caseworker loses a device?
 

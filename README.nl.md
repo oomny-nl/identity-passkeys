@@ -1,4 +1,4 @@
-![Oomny · Passkeyherstel](assets/cover.nl.svg)
+![Lindevoort · Passkeyherstel](assets/cover.nl.svg)
 
 # Wat als een medewerker een apparaat verliest?
 
