@@ -161,14 +161,14 @@ def run() -> None:
             "recover",
             registry.recover(primary, replacement),
             False,
-            "Removed device cannot authorise replacement.",
+            "The removed device cannot authorize a replacement.",
             "Verwijderd apparaat mag geen vervanging autoriseren.",
         )
         check(
             "recover",
             registry.recover(spare, replacement),
             True,
-            "Spare authorises enrolment.",
+            "The spare passkey authorizes registration.",
             "Reserveapparaat bevestigt de registratie.",
         )
         check(

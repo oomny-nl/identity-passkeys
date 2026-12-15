@@ -30,7 +30,7 @@ Chromium gebruikt drie afzonderlijke virtuele authenticators. De browser voert e
 
 ## Lokale testresultaten
 
-De lokale run leverde 4 geslaagde tests en de volgende uitkomsten op.
+De lokale run leverde 5 geslaagde tests en de volgende uitkomsten op.
 
 ```text
 01  JA     Eerste passkey geverifieerd.

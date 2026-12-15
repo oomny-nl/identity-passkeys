@@ -30,14 +30,14 @@ Chromium uses three isolated virtual authenticators. The browser performs real W
 
 ## Local test results
 
-The local run passed 4 tests and produced these decisions.
+The local run passed 5 tests and produced these decisions.
 
 ```text
 01  ALLOW  First passkey verified.
 02  ALLOW  Second device ready.
 03  DENY   Removed device refused.
-04  DENY   Removed device cannot authorise replacement.
-05  ALLOW  Spare authorises enrolment.
+04  DENY   The removed device cannot authorize a replacement.
+05  ALLOW  The spare passkey authorizes registration.
 06  ALLOW  Fresh verification for administration.
 ```
 
