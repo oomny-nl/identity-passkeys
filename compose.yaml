@@ -1,0 +1,11 @@
+services:
+  lab:
+    build: .
+    environment:
+      - LANGUAGE
+      - TRACE_ID
+      - FORMAT
+    networks: [lab]
+networks:
+  lab:
+    internal: true
