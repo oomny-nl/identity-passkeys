@@ -92,7 +92,20 @@ In a separate Okta test, the System Log recorded a WebAuthn success after a
 high-risk sign-in challenge. The app verified the signed ID token and its MFA claim.
 [Inspect the provider results](https://github.com/oomny-nl/identity-2027/blob/main/PLATFORMS.md).
 
-Device loss and recovery at both providers remain untested, as do
-Apple Passkeys, Windows Hello and physical FIDO2 keys.
+### Recovery without a spare key
+
+On 17 December 2026 we removed a separate Entra test user's only passkey.
+After an MFA reset, Entra listed no usable methods. The tester observed the old
+passkey being rejected. A Temporary Access Pass let the user register a replacement
+at 14:29:05 UTC. We revoked the recovery session and started a new passkey sign-in.
+The browser opened My Account. Graph recorded a successful sign-in at 14:36:39
+without identifying the credential. Code 50133 referred to the revoked session.
+After we disabled and soft-deleted the account, the active directory returned HTTP 404.
+
+Okta confirmed the reset of the only passkey and the revocation of sessions.
+Reloading the dashboard prompted for sign-in. Rejection of the old key and a fresh
+sign-in with a replacement remain unverified in Okta.
+
+The test did not cover Apple Passkeys, Windows Hello or physical FIDO2 keys.
 
 IAM 2027 · Trends 4, 5, 7 · [Apache-2.0](LICENSE)

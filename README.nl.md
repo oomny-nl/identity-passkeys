@@ -98,7 +98,20 @@ WebAuthn-controle na een aanmelding met hoog risico. De app controleerde de
 handtekening van het ID-token en de MFA-claim.
 [Bekijk de metingen](https://github.com/oomny-nl/identity-2027/blob/main/PLATFORMS.nl.md).
 
-Herstel na apparaatverlies bij beide leveranciers staat nog open. Dat geldt ook
-voor Apple Passkeys, Windows Hello en fysieke FIDO2-sleutels.
+### Herstel zonder reservesleutel
+
+Op 17 december 2026 verwijderden we de enige passkey van een aparte Entra-testgebruiker.
+Na de MFA-reset toonde Entra geen bruikbare methoden meer. De tester zag dat de oude
+passkey werd geweigerd. Met een Temporary Access Pass registreerde de gebruiker een
+vervanger om 14:29:05 UTC. We trokken de herstelsessie in en startten een nieuwe
+aanmelding met de passkey. De browser opende Mijn account. Graph bevestigde de aanmelding
+om 14:36:39 zonder de gebruikte sleutel te identificeren. Code 50133 betrof de ingetrokken
+sessie. Na blokkering en herstelbare verwijdering gaf de actieve directory HTTP 404.
+
+Okta bevestigde het wissen van de enige passkey en het intrekken van de sessies.
+Na herladen verscheen het aanmeldscherm. Afwijzing van de oude sleutel en aanmelden
+met een vervanger zijn bij Okta nog niet afzonderlijk aangetoond.
+
+Apple Passkeys, Windows Hello en fysieke FIDO2-sleutels vallen buiten deze meting.
 
 IAM 2027 · Trends 4, 5, 7 · [Apache-2.0](LICENSE)
