@@ -2,13 +2,13 @@
 
 # Wat als een medewerker een apparaat verliest?
 
-[English](README.md) · [Alle demo’s](https://github.com/oomny-nl/identity-2027/blob/main/README.nl.md)
+[English](README.md) · [Alle demo’s](https://github.com/oomny-nl/.github/blob/main/profile/README.nl.md)
 
 Een medewerker registreert twee passkeys. De gemeente verwijdert één apparaat. Alleen het overgebleven apparaat kan de vervanging bevestigen.
 
-[Bekijk de samenvatting · 64 s](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/identity-passkeys.nl.mp4) · [Lees de stappen](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/identity-passkeys.nl.json)
+[Bekijk de samenvatting · 64 s](walkthroughs/identity-passkeys.nl.mp4) · [Lees de stappen](walkthroughs/identity-passkeys.nl.md)
 
-![De stappen van de lokale proef · identity-passkeys](walkthrough.nl.gif)
+[![De stappen van de lokale proef · identity-passkeys](walkthrough.nl.gif)](walkthroughs/identity-passkeys.nl.mp4)
 
 ## Zelf uitvoeren
 
@@ -31,7 +31,7 @@ Chromium gebruikt drie afzonderlijke virtuele authenticators. De browser voert e
 
 ## Lokale testresultaten
 
-Alle 24 tests slaagden. De standaarddemo gaf de volgende uitkomsten.
+Alle [36 tests](https://github.com/oomny-nl/identity-passkeys/actions/runs/50090999491) slaagden. De standaarddemo gaf de volgende uitkomsten.
 
 ```text
 01  JA     Eerste passkey geverifieerd.
@@ -96,7 +96,7 @@ valt er niet uit af te leiden.
 Bij een afzonderlijke Okta-proef bevestigde het systeemlog een geslaagde
 WebAuthn-controle na een aanmelding met hoog risico. De app controleerde de
 handtekening van het ID-token en de MFA-claim.
-[Bekijk de metingen](https://github.com/oomny-nl/identity-2027/blob/main/PLATFORMS.nl.md).
+[Bekijk de Okta MFA-proef](https://github.com/oomny-nl/.github/blob/main/RESULTS.nl.md).
 
 ### Herstel zonder reservesleutel
 

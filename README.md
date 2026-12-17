@@ -2,13 +2,13 @@
 
 # What if a caseworker loses a device?
 
-[Nederlands](README.nl.md) · [All demos](https://github.com/oomny-nl/identity-2027)
+[Nederlands](README.nl.md) · [All demos](https://github.com/oomny-nl)
 
 A caseworker registers two passkeys. The municipality removes one device. Only the remaining device can confirm registration of a replacement.
 
-[Watch the summary · 64 s](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/identity-passkeys.en.mp4) · [Read the transcript](https://github.com/oomny-nl/identity-2027/blob/main/walkthroughs/identity-passkeys.en.json)
+[Watch the summary · 64 s](walkthroughs/identity-passkeys.en.mp4) · [Read the transcript](walkthroughs/identity-passkeys.en.md)
 
-![Local outcomes in order · identity-passkeys](walkthrough.en.gif)
+[![Local outcomes in order · identity-passkeys](walkthrough.en.gif)](walkthroughs/identity-passkeys.en.mp4)
 
 ## Run the case
 
@@ -31,7 +31,7 @@ Chromium uses three isolated virtual authenticators. The browser performs real W
 
 ## Local test results
 
-All 24 tests passed. The standard demo produced these decisions.
+All [36 tests](https://github.com/oomny-nl/identity-passkeys/actions/runs/50090999491) passed. The standard demo produced these decisions.
 
 ```text
 01  ALLOW  First passkey verified.
@@ -90,7 +90,7 @@ lab account but do not identify which registered key was used.
 
 In a separate Okta test, the System Log recorded a WebAuthn success after a
 high-risk sign-in challenge. The app verified the signed ID token and its MFA claim.
-[Inspect the provider results](https://github.com/oomny-nl/identity-2027/blob/main/PLATFORMS.md).
+[Review the Okta MFA test](https://github.com/oomny-nl/.github/blob/main/RESULTS.md).
 
 ### Recovery without a spare key
 
