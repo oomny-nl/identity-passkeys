@@ -1,0 +1,61 @@
+services:
+  seed:
+    build: .
+    user: "0:0"
+    network_mode: none
+    environment: [OIDC_SECRET, ENROLL_PASS]
+    command: ["python", "legacy_realm.py"]
+    volumes: ["realm:/realm"]
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2@sha256:3879c623248408de29a5303178b5816c77e8dfef3890c361f8c0bbeaa979ba3b
+    command: ["start-dev", "--import-realm", "--health-enabled=true"]
+    networks: [lab]
+    volumes: ["realm:/opt/keycloak/data/import:ro"]
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"UP"' <&3
+      interval: 3s
+      timeout: 5s
+      retries: 60
+  proxy:
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6@sha256:c3415e8660af553f5e18f5d90db050614c02493c0ac6260ac59442f6d9b12048
+    network_mode: service:keycloak
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    environment:
+      OAUTH2_PROXY_CLIENT_SECRET: ${OIDC_SECRET:?Use make legacy}
+      OAUTH2_PROXY_COOKIE_SECRET: ${COOKIE_SECRET:?Use make legacy}
+    command:
+      - --provider=oidc
+      - --client-id=archive
+      - --oidc-issuer-url=http://localhost:8080/realms/lab
+      - --redirect-url=http://localhost:8081/oauth2/callback
+      - --code-challenge-method=S256
+      - --email-domain=example.invalid
+      - --cookie-secure=false
+      - --request-logging=false
+      - --auth-logging=false
+      - --upstream=static://202
+  gateway:
+    image: nginx:stable-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    network_mode: service:keycloak
+    depends_on: [proxy]
+    volumes: ["./legacy.conf:/etc/nginx/conf.d/default.conf:ro"]
+  lab:
+    build: .
+    network_mode: service:keycloak
+    depends_on: [gateway]
+    environment: [LANGUAGE, ENROLL_PASS]
+networks:
+  lab:
+    internal: true
+volumes:
+  realm:

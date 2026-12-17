@@ -38,6 +38,12 @@ def device(browser: Browser) -> Page:
         "**/*", lambda route: route.fulfill(content_type="text/html", body="<title>Lab</title>")
     )
     page.goto(ORIGIN)
+    attach_device(page)
+    return page
+
+
+def attach_device(page: Page) -> None:
+    """Attach an empty, user-verified device without intercepting network requests."""
     cdp = page.context.new_cdp_session(page)
     cdp.send("WebAuthn.enable")
     options = {
@@ -49,7 +55,6 @@ def device(browser: Browser) -> Page:
         "automaticPresenceSimulation": True,
     }
     cdp.send("WebAuthn.addVirtualAuthenticator", {"options": options})
-    return page
 
 
 class Registry:

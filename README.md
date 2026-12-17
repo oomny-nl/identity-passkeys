@@ -31,7 +31,7 @@ Chromium uses three isolated virtual authenticators. The browser performs real W
 
 ## Local test results
 
-The local run passed 5 tests and produced these decisions.
+All 12 tests passed. The standard demo produced these decisions.
 
 ```text
 01  ALLOW  First passkey verified.
@@ -44,6 +44,25 @@ The local run passed 5 tests and produced these decisions.
 
 Use `FORMAT=json make demo` for one JSON record per step. Unexpected outcomes stop the demo. `make down` removes the disposable lab.
 
+## Protect a legacy archive
+
+Run `make legacy` with Docker Compose and OpenSSL. NGINX protects a synthetic
+archive on a private Unix socket. It asks OAuth2 Proxy to check the session.
+The proxy uses Keycloak and the OIDC authorization code flow with PKCE.
+
+| Browser state | Response from `/archive` |
+| --- | --- |
+| Anonymous | 401 |
+| Passkey enrolled, registration cookies cleared | 401 |
+| Signed in with the virtual passkey | 200 and exactly `C-17` |
+| Browser cookies cleared again | 401 |
+
+Only enrollment uses a generated password. The archive client requires
+WebAuthn with user verification. The local lab uses HTTP on loopback and
+exposes no host ports. Compose removes the stack and volume on exit.
+Clearing cookies tests the browser state. Server-side session revocation
+and production TLS configuration are outside this check.
+
 ## What did the identity providers verify?
 
 On 17 December 2026, Microsoft Entra recorded a passkey registration at 10:38:27 UTC.
@@ -55,7 +74,7 @@ In a separate Okta test, the System Log recorded a WebAuthn success after a
 high-risk sign-in challenge. The app verified the signed ID token and its MFA claim.
 [Inspect the provider results](https://github.com/oomny-nl/identity-2027/blob/main/PLATFORMS.md).
 
-Device loss and recovery at both providers remain untested, as do Keycloak,
-NGINX, OAuth2 Proxy, Apple Passkeys, Windows Hello and physical FIDO2 keys.
+Device loss and recovery at both providers remain untested, as do
+Apple Passkeys, Windows Hello and physical FIDO2 keys.
 
 IAM 2027 · Trends 4, 5, 7 · [Apache-2.0](LICENSE)

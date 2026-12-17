@@ -13,5 +13,6 @@ jobs:
       - run: make test
       - run: make demo
       - run: make demo LANGUAGE=nl
+      - run: make legacy
       - if: always()
         run: make down

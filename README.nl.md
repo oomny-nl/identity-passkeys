@@ -31,7 +31,7 @@ Chromium gebruikt drie afzonderlijke virtuele authenticators. De browser voert e
 
 ## Lokale testresultaten
 
-De lokale run leverde 5 geslaagde tests en de volgende uitkomsten op.
+Alle 12 tests slaagden. De standaarddemo gaf de volgende uitkomsten.
 
 ```text
 01  JA     Eerste passkey geverifieerd.
@@ -43,6 +43,26 @@ De lokale run leverde 5 geslaagde tests en de volgende uitkomsten op.
 ```
 
 Met `FORMAT=json make demo` krijg je één JSON-regel per stap. Een onverwachte uitkomst stopt de demo. `make down` verwijdert de lokale demo-omgeving.
+
+## Een bestaand archief beveiligen
+
+Voer `make legacy LANGUAGE=nl` uit met Docker Compose en OpenSSL. NGINX
+schermt een fictief archief op een lokale Unix-socket af. OAuth2 Proxy
+controleert op verzoek van NGINX de sessie en gebruikt daarvoor Keycloak
+en de OIDC-autorisatiecode met PKCE.
+
+| Toestand van de browser | Antwoord van `/archive` |
+| --- | --- |
+| Anoniem | 401 |
+| Passkey geregistreerd, registratiecookies gewist | 401 |
+| Aangemeld met de virtuele passkey | 200 en exact `C-17` |
+| Browsercookies opnieuw gewist | 401 |
+
+Alleen de registratie gebruikt een gegenereerd wachtwoord. Voor het archief
+vereist Keycloak WebAuthn met gebruikersverificatie. De proef gebruikt HTTP
+op de lokale verbinding en opent geen poorten op de host. Compose verwijdert
+de omgeving en het volume na afloop. Het wissen van cookies test de toestand
+van de browser. Intrekking op de server en TLS in productie vallen buiten de proef.
 
 ## Wat hebben de leveranciers gecontroleerd?
 
@@ -58,6 +78,6 @@ handtekening van het ID-token en de MFA-claim.
 [Bekijk de metingen](https://github.com/oomny-nl/identity-2027/blob/main/PLATFORMS.nl.md).
 
 Herstel na apparaatverlies bij beide leveranciers staat nog open. Dat geldt ook
-voor Keycloak, NGINX, OAuth2 Proxy, Apple Passkeys, Windows Hello en fysieke FIDO2-sleutels.
+voor Apple Passkeys, Windows Hello en fysieke FIDO2-sleutels.
 
 IAM 2027 · Trends 4, 5, 7 · [Apache-2.0](LICENSE)
