@@ -6,6 +6,7 @@ import secrets
 import time
 from http.client import HTTPConnection
 from urllib.parse import parse_qs, urlencode, urlsplit
+from uuid import UUID
 
 from playwright.sync_api import Error as BrowserError
 from playwright.sync_api import Page, sync_playwright
@@ -31,13 +32,14 @@ def ready() -> None:
     raise TimeoutError("Check NGINX and OAuth2 Proxy readiness on the lab network")
 
 
-def enroll(page: Page) -> None:
-    """Bootstrap the synthetic account and register a virtual passkey."""
+def begin(page: Page, client: str, action: str) -> tuple[str, str]:
+    """Start an application-initiated action in the isolated lab."""
     verifier = secrets.token_urlsafe(48)
     state = secrets.token_urlsafe()
     query = urlencode(
         {
-            "client_id": "enroll",
+            "client_id": client,
+            "kc_action": action,
             "redirect_uri": BASE + "/enrolled",
             "response_type": "code",
             "scope": "openid",
@@ -47,16 +49,123 @@ def enroll(page: Page) -> None:
         }
     )
     page.goto("http://localhost:8080/realms/lab/protocol/openid-connect/auth?" + query)
+    return state, verifier
+
+
+def finish(page: Page, state: str) -> str:
+    """Verify the action response and bind it to a single initiated login."""
+    page.wait_for_url(BASE + "/enrolled?**")
+    code = action_code(page.url, state)
+    page.context.clear_cookies()
+    return code
+
+
+def action_code(url: str, state: str) -> str:
+    """Only accept a successful callback for the initiated login."""
+    location = urlsplit(url)
+    if location._replace(query="").geturl() != BASE + "/enrolled":
+        raise RuntimeError("Unexpected callback location")
+    values = parse_qs(location.query, keep_blank_values=True)
+    if values.get("state") != [state] or "error" in values:
+        raise RuntimeError("Unexpected action response")
+    codes = values.get("code", [])
+    if values.get("kc_action_status") != ["success"] or len(codes) != 1 or not codes[0]:
+        raise RuntimeError("Keycloak did not confirm the requested action")
+    return codes[0]
+
+
+def enroll(page: Page, label: str) -> str:
+    """Register a virtual device and return only the opaque enrollment reference."""
+    state, verifier = begin(page, "enroll", "webauthn-register-passwordless")
     page.locator("#username").fill(USER)
     page.locator("#password").fill(os.environ["ENROLL_PASS"])
     page.locator("#kc-login").click()
-    page.on("dialog", lambda dialog: dialog.accept("Lab"))
+    page.once("dialog", lambda dialog: dialog.accept(label))
     page.locator("#registerWebAuthn").click()
-    page.wait_for_url(BASE + "/enrolled?**")
-    values = parse_qs(urlsplit(page.url).query)
-    if values.get("state") != [state] or len(values.get("code", [])) != 1:
-        raise RuntimeError("Unexpected enrollment response")
+    code = finish(page, state)
+    root = "http://localhost:8080/realms/lab"
+    response = page.request.post(
+        root + "/protocol/openid-connect/token",
+        form={
+            "code": code,
+            "client_id": "enroll",
+            "code_verifier": verifier,
+            "redirect_uri": BASE + "/enrolled",
+            "grant_type": "authorization_code",
+        },
+        max_redirects=0,
+    )
+    if response.status != 200:
+        raise RuntimeError(f"Enrollment exchange returned HTTP {response.status}")
+    credentials = page.request.get(
+        root + "/account/credentials?type=webauthn-passwordless",
+        headers={
+            "Accept": "application/json",
+            "Authorization": "Bearer " + response.json()["access_token"],
+        },
+        max_redirects=0,
+    )
+    if credentials.status != 200:
+        raise RuntimeError(f"Credential list returned HTTP {credentials.status}")
+    return reference(credentials.json(), label)
+
+
+def reference(groups: list[dict], label: str) -> str:
+    """Require a single Keycloak identifier for this device label."""
+    matches = [
+        meta["credential"]["id"]
+        for group in groups
+        for meta in group["userCredentialMetadatas"]
+        if meta["credential"]["userLabel"] == label
+    ]
+    if len(matches) != 1 or not isinstance(matches[0], str) or str(UUID(matches[0])) != matches[0]:
+        raise ValueError("Missing or ambiguous passkey reference")
+    return matches[0]
+
+
+def challenge(page: Page) -> set[str]:
+    """Observe the relying party's allowed credential IDs without recording them."""
+    page.locator("#username").fill(USER)
+    page.locator("#kc-login").click()
+    page.locator("#authenticateWebAuthnButton").wait_for()
+    fields = page.locator("input[name=authn_use_chk]")
+    return {element.input_value() for element in fields.all()}
+
+
+def inspect_archive(page: Page) -> set[str]:
+    """Start a fresh sign-in and return the passkey choices before verification."""
     page.context.clear_cookies()
+    page.goto(BASE + "/oauth2/start?rd=/archive")
+    return challenge(page)
+
+
+def open_archive(page: Page) -> None:
+    """Finish the challenge and verify the actual archive response."""
+    page.locator("#authenticateWebAuthnButton").click()
+    page.wait_for_url(BASE + "/archive")
+    check(page, 200)
+    page.context.clear_cookies()
+    check(page, 401)
+
+
+def recover(primary: Page, spare: Page, lost: str, original: set[str]) -> None:
+    """Authorize removal with the spare passkey and verify the next challenge."""
+    backup = enroll(spare, "Spare")
+    if lost == backup or len(original) != 1:
+        raise RuntimeError("Expected distinct passkeys")
+    state, _ = begin(spare, "recover", "delete_credential:" + lost)
+    available = challenge(spare)
+    if len(available) != 2 or not original < available:
+        raise RuntimeError("Keycloak did not offer both passkeys")
+    spare.locator("#authenticateWebAuthnButton").click()
+    spare.locator("#kc-accept").click()
+    finish(spare, state)
+    if inspect_archive(primary) != available - original:
+        raise RuntimeError("Lost passkey still offered")
+    check(primary, 401)
+    if inspect_archive(spare) != available - original:
+        raise RuntimeError("Spare passkey unavailable")
+    open_archive(spare)
 
 
 def verify_response(status: int, content: bytes, expected: int) -> None:
@@ -75,7 +184,7 @@ def check(page: Page, expected: int) -> None:
 
 
 def run() -> None:
-    """Verify access before registration, after sign-in and without cookies."""
+    """Verify archive access across enrollment, sign-in and loss of the first device."""
     ready()
     with sync_playwright() as runtime:
         browser = runtime.chromium.launch()
@@ -83,19 +192,22 @@ def run() -> None:
         page.set_default_timeout(10000)
         attach_device(page)
         check(page, 401)
-        enroll(page)
+        lost = enroll(page, "Primary")
         dutch = os.getenv("LANGUAGE") == "nl"
         print("Keycloak · passkey geregistreerd" if dutch else "Keycloak · passkey registered")
         check(page, 401)
-        page.goto(BASE + "/oauth2/start?rd=/archive")
-        page.locator("#username").fill(USER)
-        page.locator("#kc-login").click()
-        page.locator("#authenticateWebAuthnButton").click()
-        page.wait_for_url(BASE + "/archive")
+        original = inspect_archive(page)
+        open_archive(page)
         print("Keycloak · passkey geverifieerd" if dutch else "Keycloak · passkey verified")
-        check(page, 200)
-        page.context.clear_cookies()
-        check(page, 401)
+        spare = browser.new_page()
+        spare.set_default_timeout(10000)
+        attach_device(spare)
+        recover(page, spare, lost, original)
+        print(
+            "Keycloak · alleen de reservesleutel werkt"
+            if dutch
+            else "Keycloak · only the spare passkey remains"
+        )
         browser.close()
 
 

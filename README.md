@@ -31,7 +31,7 @@ Chromium uses three isolated virtual authenticators. The browser performs real W
 
 ## Local test results
 
-All 12 tests passed. The standard demo produced these decisions.
+All 24 tests passed. The standard demo produced these decisions.
 
 ```text
 01  ALLOW  First passkey verified.
@@ -56,11 +56,19 @@ The proxy uses Keycloak and the OIDC authorization code flow with PKCE.
 | Passkey enrolled, registration cookies cleared | 401 |
 | Signed in with the virtual passkey | 200 and exactly `C-17` |
 | Browser cookies cleared again | 401 |
+| First passkey removed, original browser without a session | 401 |
+| Fresh sign-in with the spare passkey | 200 and exactly `C-17` |
+| Spare browser cookies cleared | 401 |
 
-Only enrollment uses a generated password. The archive client requires
+Two separate Chromium profiles each register a virtual passkey. The caseworker
+uses the spare to remove the lost key in Keycloak. Both browsers then receive
+a fresh WebAuthn challenge listing only the spare. The test checks the list
+before signing in with the spare. It never submits the lost key again.
+
+Only enrollment uses a generated password. Both recovery and archive access require
 WebAuthn with user verification. The local lab uses HTTP on loopback and
 exposes no host ports. Compose removes the stack and volume on exit.
-Clearing cookies tests the browser state. Server-side session revocation
+Clearing cookies tests browser state. Server-side session revocation
 and production TLS configuration are outside this check.
 
 ## What did the identity providers verify?

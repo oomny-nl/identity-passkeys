@@ -43,6 +43,19 @@ def realm() -> dict:
             {
                 "clientId": "enroll",
                 "publicClient": True,
+                "fullScopeAllowed": False,
+                "protocolMappers": [
+                    {
+                        "name": "account-api",
+                        "protocol": "openid-connect",
+                        "protocolMapper": "oidc-audience-mapper",
+                        "config": {
+                            "included.client.audience": "account",
+                            "access.token.claim": "true",
+                            "id.token.claim": "false",
+                        },
+                    }
+                ],
                 "redirectUris": [BASE + "/enrolled"],
                 "attributes": {"pkce.code.challenge.method": "S256"},
             },
@@ -54,10 +67,19 @@ def realm() -> dict:
                 "attributes": {"pkce.code.challenge.method": "S256"},
                 "authenticationFlowBindingOverrides": {"browser": flow},
             },
+            {
+                "clientId": "recover",
+                "publicClient": True,
+                "redirectUris": [BASE + "/enrolled"],
+                "attributes": {"pkce.code.challenge.method": "S256"},
+                "authenticationFlowBindingOverrides": {"browser": flow},
+            },
         ],
+        "clientScopeMappings": {"account": [{"client": "enroll", "roles": ["view-profile"]}]},
         "users": [
             {
                 "username": USER,
+                "clientRoles": {"account": ["view-profile"]},
                 "enabled": True,
                 "emailVerified": True,
                 "email": USER + "@example.invalid",

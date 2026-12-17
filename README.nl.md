@@ -31,7 +31,7 @@ Chromium gebruikt drie afzonderlijke virtuele authenticators. De browser voert e
 
 ## Lokale testresultaten
 
-Alle 12 tests slaagden. De standaarddemo gaf de volgende uitkomsten.
+Alle 24 tests slaagden. De standaarddemo gaf de volgende uitkomsten.
 
 ```text
 01  JA     Eerste passkey geverifieerd.
@@ -57,12 +57,21 @@ en de OIDC-autorisatiecode met PKCE.
 | Passkey geregistreerd, registratiecookies gewist | 401 |
 | Aangemeld met de virtuele passkey | 200 en exact `C-17` |
 | Browsercookies opnieuw gewist | 401 |
+| Eerste passkey verwijderd, oorspronkelijke browser zonder sessie | 401 |
+| Opnieuw aangemeld met de reservesleutel | 200 en exact `C-17` |
+| Cookies van de tweede browser gewist | 401 |
 
-Alleen de registratie gebruikt een gegenereerd wachtwoord. Voor het archief
+De medewerker registreert in twee aparte Chromium-profielen elk één virtuele
+passkey. Met de reservesleutel verwijdert de medewerker de verloren sleutel
+in Keycloak. Beide browsers krijgen daarna een nieuw WebAuthn-verzoek waarin
+alleen de reservesleutel staat. De proef controleert die lijst en meldt de
+medewerker aan met de reservesleutel. De verloren sleutel wordt niet opnieuw aangeboden.
+
+Alleen de registratie gebruikt een gegenereerd wachtwoord. Voor herstel en archieftoegang
 vereist Keycloak WebAuthn met gebruikersverificatie. De proef gebruikt HTTP
 op de lokale verbinding en opent geen poorten op de host. Compose verwijdert
 de omgeving en het volume na afloop. Het wissen van cookies test de toestand
-van de browser. Intrekking op de server en TLS in productie vallen buiten de proef.
+van de browser. Intrekking van sessies op de server en TLS in productie vallen buiten de proef.
 
 ## Wat hebben de leveranciers gecontroleerd?
 
