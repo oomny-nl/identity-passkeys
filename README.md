@@ -44,8 +44,18 @@ The local run passed 5 tests and produced these decisions.
 
 Use `FORMAT=json make demo` for one JSON record per step. Unexpected outcomes stop the demo. `make down` removes the disposable lab.
 
-## Untested integrations
+## What did the identity providers verify?
 
-Keycloak, Entra ID, Okta, NGINX, OAuth2 Proxy, Apple Passkeys, Windows Hello, hardware FIDO2.
+On 17 December 2026, Microsoft Entra recorded a passkey registration at 10:38:27 UTC.
+In a new private browser session, Entra accepted a synced passkey at 10:43:54.
+The same session reached My Account at 10:43:58. The logs link the events to the
+lab account but do not identify which registered key was used.
+
+In a separate Okta test, the System Log recorded a WebAuthn success after a
+high-risk sign-in challenge. The app verified the signed ID token and its MFA claim.
+[Inspect the provider results](https://github.com/oomny-nl/identity-2027/blob/main/PLATFORMS.md).
+
+Device loss and recovery at both providers remain untested, as do Keycloak,
+NGINX, OAuth2 Proxy, Apple Passkeys, Windows Hello and physical FIDO2 keys.
 
 IAM 2027 · Trends 4, 5, 7 · [Apache-2.0](LICENSE)

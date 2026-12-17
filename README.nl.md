@@ -44,8 +44,20 @@ De lokale run leverde 5 geslaagde tests en de volgende uitkomsten op.
 
 Met `FORMAT=json make demo` krijg je één JSON-regel per stap. Een onverwachte uitkomst stopt de demo. `make down` verwijdert de lokale demo-omgeving.
 
-## Nog niet gevalideerd
+## Wat hebben de leveranciers gecontroleerd?
 
-Keycloak, Entra ID, Okta, NGINX, OAuth2 Proxy, Apple Passkeys, Windows Hello, hardware FIDO2.
+Op 17 december 2026 registreerde Microsoft Entra om 10:38:27 UTC een passkey.
+In een nieuwe privésessie accepteerde Entra om 10:43:54 een gesynchroniseerde
+passkey. Om 10:43:58 kreeg dezelfde sessie toegang tot Mijn account. Uit de logs
+blijkt om welk labaccount het ging. Welke geregistreerde sleutel is gebruikt,
+valt er niet uit af te leiden.
+
+Bij een afzonderlijke Okta-proef bevestigde het systeemlog een geslaagde
+WebAuthn-controle na een aanmelding met hoog risico. De app controleerde de
+handtekening van het ID-token en de MFA-claim.
+[Bekijk de metingen](https://github.com/oomny-nl/identity-2027/blob/main/PLATFORMS.nl.md).
+
+Herstel na apparaatverlies bij beide leveranciers staat nog open. Dat geldt ook
+voor Keycloak, NGINX, OAuth2 Proxy, Apple Passkeys, Windows Hello en fysieke FIDO2-sleutels.
 
 IAM 2027 · Trends 4, 5, 7 · [Apache-2.0](LICENSE)
