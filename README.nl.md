@@ -108,9 +108,22 @@ aanmelding met de passkey. De browser opende Mijn account. Graph bevestigde de a
 om 14:36:39 zonder de gebruikte sleutel te identificeren. Code 50133 betrof de ingetrokken
 sessie. Na blokkering en herstelbare verwijdering gaf de actieve directory HTTP 404.
 
-Okta bevestigde het wissen van de enige passkey en het intrekken van de sessies.
-Na herladen verscheen het aanmeldscherm. Afwijzing van de oude sleutel en aanmelden
-met een vervanger zijn bij Okta nog niet afzonderlijk aangetoond.
+In Okta had het testaccount na de reset geen authenticators meer. Met een tijdelijk
+wachtwoord kon de gebruiker één nieuwe passkey in 1Password registreren.
+We trokken de sessie in. Na herladen meldde het dashboard dat de sessie was verlopen.
+
+| 17 december 2026 (UTC) | Okta System Log |
+| --- | --- |
+| 16:53:00 | Okta activeerde de nieuwe passkey van 1Password. |
+| 16:53:54 | Okta beëindigde de herstelsessie. |
+| 16:54:32 | De MFA-controle met 1Password slaagde. |
+| 16:54:34 | De nieuwe sessie gaf toegang tot het Okta-dashboard. |
+
+We deactiveerden het testaccount. De oude passkey werd niet meer aangeboden.
+We hebben die sleutel niet opnieuw gebruikt. Hoe Okta op een aanmeldpoging
+met de oude sleutel reageert, is dus niet gemeten.
+
+[Bekijk de geschoonde loggegevens](evidence/okta-recovery.json).
 
 Apple Passkeys, Windows Hello en fysieke FIDO2-sleutels vallen buiten deze meting.
 

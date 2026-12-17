@@ -102,9 +102,22 @@ The browser opened My Account. Graph recorded a successful sign-in at 14:36:39
 without identifying the credential. Code 50133 referred to the revoked session.
 After we disabled and soft-deleted the account, the active directory returned HTTP 404.
 
-Okta confirmed the reset of the only passkey and the revocation of sessions.
-Reloading the dashboard prompted for sign-in. Rejection of the old key and a fresh
-sign-in with a replacement remain unverified in Okta.
+In Okta, the test account had no authenticators after the reset. A temporary
+password let the user register one replacement passkey in 1Password.
+We cleared the session, then reloaded the dashboard. It showed “Your session has expired”.
+
+| 17 December 2026 (UTC) | Okta System Log |
+| --- | --- |
+| 16:53:00 | Okta activated the new 1Password passkey. |
+| 16:53:54 | Okta cleared the recovery session. |
+| 16:54:32 | MFA succeeded with 1Password. |
+| 16:54:34 | The new session opened the Okta Dashboard. |
+
+We deactivated the test account. The old passkey was no longer offered.
+We did not submit it again, so this test does not establish how Okta would
+respond to an assertion from the old key.
+
+[Inspect the sanitized event summary](evidence/okta-recovery.json).
 
 The test did not cover Apple Passkeys, Windows Hello or physical FIDO2 keys.
 
