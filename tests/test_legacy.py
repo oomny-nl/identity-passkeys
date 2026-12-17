@@ -1,6 +1,8 @@
+from unittest.mock import Mock
+
 import pytest
 
-from legacy import action_code, reference, verify_response
+from legacy import action_code, check_logout, reference, refresh_value, verify_response
 from legacy_realm import BASE, realm
 
 
@@ -72,3 +74,30 @@ def test_reference_rejects_ambiguous_or_invalid_devices(ids):
 def test_failed_action_stops_recovery(query):
     with pytest.raises(RuntimeError):
         action_code(BASE + "/enrolled?" + query, "s")
+
+
+@pytest.mark.parametrize("token", [None, 42, "", " ", "a b", "a\n", "é"])
+def test_missing_or_unusable_refresh_token(token):
+    with pytest.raises(RuntimeError):
+        refresh_value(200, {"refresh_token": token})
+
+
+@pytest.mark.parametrize(
+    "initial,logout,final,error",
+    [
+        (401, 204, 400, "invalid_grant"),
+        (200, 302, 400, "invalid_grant"),
+        (200, 204, 200, "invalid_grant"),
+        (200, 204, 400, "invalid_client"),
+        (200, 204, 500, "invalid_grant"),
+    ],
+)
+def test_reject_ambiguous_logout(initial, logout, final, error):
+    page = Mock()
+    before = Mock(status=initial)
+    before.json.return_value = {"refresh_token": "new"}
+    after = Mock(status=final)
+    after.json.return_value = {"error": error}
+    page.request.post.side_effect = [before, Mock(status=logout), after]
+    with pytest.raises(RuntimeError):
+        check_logout(page, "original")

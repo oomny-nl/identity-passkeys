@@ -4,6 +4,7 @@ import hashlib
 import os
 import secrets
 import time
+from collections.abc import Callable
 from http.client import HTTPConnection
 from urllib.parse import parse_qs, urlencode, urlsplit
 from uuid import UUID
@@ -74,8 +75,8 @@ def action_code(url: str, state: str) -> str:
     return codes[0]
 
 
-def enroll(page: Page, label: str) -> str:
-    """Register a virtual device and return only the opaque enrollment reference."""
+def enroll(page: Page, label: str) -> tuple[str, str]:
+    """Keep the enrollment reference and refresh token in memory for the loss test."""
     state, verifier = begin(page, "enroll", "webauthn-register-passwordless")
     page.locator("#username").fill(USER)
     page.locator("#password").fill(os.environ["ENROLL_PASS"])
@@ -107,7 +108,40 @@ def enroll(page: Page, label: str) -> str:
     )
     if credentials.status != 200:
         raise RuntimeError(f"Credential list returned HTTP {credentials.status}")
-    return reference(credentials.json(), label)
+    return reference(credentials.json(), label), refresh_value(response.status, response.json())
+
+
+def refresh_value(status: int, body: dict) -> str:
+    """Require a successful token exchange with a usable refresh token."""
+    token = body.get("refresh_token")
+    if status != 200 or not isinstance(token, str) or not token or not token.isprintable():
+        raise RuntimeError(f"Expected a refresh token, got HTTP {status}")
+    if not token.isascii() or " " in token:
+        raise RuntimeError("Invalid refresh token format")
+    return token
+
+
+def check_logout(page: Page, refresh: str) -> None:
+    """Test the original enrollment session after key removal and explicit logout."""
+    root = "http://localhost:8080/realms/lab/protocol/openid-connect"
+    form: dict[str, str | float | bool] = {
+        "client_id": "enroll",
+        "grant_type": "refresh_token",
+        "refresh_token": refresh,
+    }
+    before = page.request.post(root + "/token", form=form, max_redirects=0)
+    form["refresh_token"] = refresh_value(before.status, before.json())
+    logout = page.request.post(
+        root + "/logout",
+        form={"client_id": "enroll", "refresh_token": form["refresh_token"]},
+        max_redirects=0,
+    )
+    if logout.status != 204:
+        raise RuntimeError(f"Keycloak logout returned HTTP {logout.status}")
+    after = page.request.post(root + "/token", form=form, max_redirects=0)
+    if after.status != 400 or after.json().get("error") != "invalid_grant":
+        raise RuntimeError("Expected an explicit invalid_grant after Keycloak logout")
+    print("Keycloak · refresh 200 → logout 204 → refresh 400 (invalid_grant)", flush=True)
 
 
 def reference(groups: list[dict], label: str) -> str:
@@ -148,9 +182,9 @@ def open_archive(page: Page) -> None:
     check(page, 401)
 
 
-def recover(primary: Page, spare: Page, lost: str, original: set[str]) -> None:
+def recover(primary: Page, spare: Page, lost: str, original: set[str]) -> set[str]:
     """Authorize removal with the spare passkey and verify the next challenge."""
-    backup = enroll(spare, "Spare")
+    backup, _ = enroll(spare, "Spare")
     if lost == backup or len(original) != 1:
         raise RuntimeError("Expected distinct passkeys")
     state, _ = begin(spare, "recover", "delete_credential:" + lost)
@@ -166,6 +200,27 @@ def recover(primary: Page, spare: Page, lost: str, original: set[str]) -> None:
     if inspect_archive(spare) != available - original:
         raise RuntimeError("Spare passkey unavailable")
     open_archive(spare)
+    return available - original
+
+
+def replace_device(
+    page: Page, unplug: Callable[[], None], remaining: set[str], original: set[str]
+) -> None:
+    """Use the spare for authorization, then switch to an empty virtual authenticator."""
+    state, _ = begin(page, "recover", "webauthn-register-passwordless")
+    if challenge(page) != remaining:
+        raise RuntimeError("Expected only the spare to authorize replacement")
+    page.locator("#authenticateWebAuthnButton").click()
+    page.locator("#registerWebAuthn").wait_for()
+    unplug()
+    attach_device(page)
+    page.once("dialog", lambda dialog: dialog.accept("Replacement"))
+    page.locator("#registerWebAuthn").click()
+    finish(page, state)
+    choices = inspect_archive(page)
+    if not remaining < choices or len(choices) != 2 or choices & original:
+        raise RuntimeError("Expected the spare and a new credential only")
+    open_archive(page)
 
 
 def verify_response(status: int, content: bytes, expected: int) -> None:
@@ -192,7 +247,7 @@ def run() -> None:
         page.set_default_timeout(10000)
         attach_device(page)
         check(page, 401)
-        lost = enroll(page, "Primary")
+        lost, refresh = enroll(page, "Primary")
         dutch = os.getenv("LANGUAGE") == "nl"
         print("Keycloak · passkey geregistreerd" if dutch else "Keycloak · passkey registered")
         check(page, 401)
@@ -201,12 +256,19 @@ def run() -> None:
         print("Keycloak · passkey geverifieerd" if dutch else "Keycloak · passkey verified")
         spare = browser.new_page()
         spare.set_default_timeout(10000)
-        attach_device(spare)
-        recover(page, spare, lost, original)
+        unplug = attach_device(spare)
+        remaining = recover(page, spare, lost, original)
         print(
             "Keycloak · alleen de reservesleutel werkt"
             if dutch
             else "Keycloak · only the spare passkey remains"
+        )
+        check_logout(page, refresh)
+        replace_device(spare, unplug, remaining, original)
+        print(
+            "Keycloak · vervangende passkey geverifieerd"
+            if dutch
+            else "Keycloak · replacement passkey verified"
         )
         browser.close()
 

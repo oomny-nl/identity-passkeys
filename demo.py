@@ -1,6 +1,7 @@
 """Browser-based WebAuthn ceremony using ephemeral, virtual devices."""
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from playwright.sync_api import Browser, Page, sync_playwright
@@ -42,8 +43,8 @@ def device(browser: Browser) -> Page:
     return page
 
 
-def attach_device(page: Page) -> None:
-    """Attach an empty, user-verified device without intercepting network requests."""
+def attach_device(page: Page) -> Callable[[], None]:
+    """Attach an empty, verified device and return a lab-only unplug action."""
     cdp = page.context.new_cdp_session(page)
     cdp.send("WebAuthn.enable")
     options = {
@@ -54,7 +55,15 @@ def attach_device(page: Page) -> None:
         "isUserVerified": True,
         "automaticPresenceSimulation": True,
     }
-    cdp.send("WebAuthn.addVirtualAuthenticator", {"options": options})
+    device_id = cdp.send("WebAuthn.addVirtualAuthenticator", {"options": options})[
+        "authenticatorId"
+    ]
+
+    def unplug() -> None:
+        cdp.send("WebAuthn.removeVirtualAuthenticator", {"authenticatorId": device_id})
+        cdp.detach()
+
+    return unplug
 
 
 class Registry:

@@ -60,6 +60,8 @@ en de OIDC-autorisatiecode met PKCE.
 | Eerste passkey verwijderd, oorspronkelijke browser zonder sessie | 401 |
 | Opnieuw aangemeld met de reservesleutel | 200 en exact `C-17` |
 | Cookies van de tweede browser gewist | 401 |
+| Nieuwe aanmelding met de vervangende passkey | 200 en exact `C-17` |
+| Cookies na vervanging gewist | 401 |
 
 De medewerker registreert in twee aparte Chromium-profielen elk één virtuele
 passkey. Met de reservesleutel verwijdert de medewerker de verloren sleutel
@@ -67,11 +69,21 @@ in Keycloak. Beide browsers krijgen daarna een nieuw WebAuthn-verzoek waarin
 alleen de reservesleutel staat. De proef controleert die lijst en meldt de
 medewerker aan met de reservesleutel. De verloren sleutel wordt niet opnieuw aangeboden.
 
-Alleen de registratie gebruikt een gegenereerd wachtwoord. Voor herstel en archieftoegang
+De oorspronkelijke registratiesessie kon na het verwijderen van de sleutel nog
+worden vernieuwd (HTTP 200). Na expliciet afmelden bij Keycloak (204) mislukte
+de volgende poging (400, `invalid_grant`). Deze meting betreft één registratiesessie.
+Andere sessies, uitgegeven toegangstokens en bestaande proxycookies vragen aparte controles.
+
+De reservesleutel geeft toestemming voor registratie. De proef koppelt daarna het
+virtuele apparaat los en registreert de vervangende passkey op een leeg apparaat.
+Keycloak biedt de reservesleutel en de vervangende passkey aan. Alleen het nieuwe
+apparaat is aangesloten bij de nieuwe aanmelding voor het archief.
+
+Alleen de eerste registraties gebruiken een gegenereerd wachtwoord. Voor herstel en archieftoegang
 vereist Keycloak WebAuthn met gebruikersverificatie. De proef gebruikt HTTP
 op de lokale verbinding en opent geen poorten op de host. Compose verwijdert
-de omgeving en het volume na afloop. Het wissen van cookies test de toestand
-van de browser. Intrekking van sessies op de server en TLS in productie vallen buiten de proef.
+de omgeving en het volume na afloop. TLS in productie en herstel zonder reservesleutel
+vallen buiten deze proef.
 
 ## Wat hebben de leveranciers gecontroleerd?
 

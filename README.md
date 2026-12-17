@@ -59,17 +59,27 @@ The proxy uses Keycloak and the OIDC authorization code flow with PKCE.
 | First passkey removed, original browser without a session | 401 |
 | Fresh sign-in with the spare passkey | 200 and exactly `C-17` |
 | Spare browser cookies cleared | 401 |
+| Fresh sign-in with the replacement passkey | 200 and exactly `C-17` |
+| Replacement browser cookies cleared | 401 |
 
 Two separate Chromium profiles each register a virtual passkey. The caseworker
 uses the spare to remove the lost key in Keycloak. Both browsers then receive
 a fresh WebAuthn challenge listing only the spare. The test checks the list
 before signing in with the spare. It never submits the lost key again.
 
-Only enrollment uses a generated password. Both recovery and archive access require
+The original enrollment session still refreshed after key removal (HTTP 200).
+After explicit Keycloak logout (204), the next refresh failed (400, `invalid_grant`).
+This checks one enrollment session. Other sessions, issued access tokens and
+existing proxy cookies need separate checks.
+
+The spare authorizes registration. The lab then disconnects that virtual device,
+attaches an empty one and registers the replacement. Keycloak offers the spare and
+the replacement. Only the replacement device is connected for the fresh archive login.
+
+Only initial enrollment uses a generated password. Both recovery and archive access require
 WebAuthn with user verification. The local lab uses HTTP on loopback and
 exposes no host ports. Compose removes the stack and volume on exit.
-Clearing cookies tests browser state. Server-side session revocation
-and production TLS configuration are outside this check.
+Production TLS and recovery without a spare are outside this check.
 
 ## What did the identity providers verify?
 
