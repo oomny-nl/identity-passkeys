@@ -1,7 +1,7 @@
 FROM nginx:stable-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce AS gateway
 COPY --chmod=0644 legacy.conf /etc/nginx/conf.d/default.conf
 
-FROM mcr.microsoft.com/playwright/python:v1.66.0-noble@sha256:3bf4f79ee1a783259b966e0b6f5ec2275c50090afdcb08b12bb4cc03d53396d0
+FROM mcr.microsoft.com/playwright/python:v1.66.1-noble@sha256:1d5f6a9023d01cfbde83df74ac04bd7993bdde2ca3533ae78d1d06db8a2bc9f2
 WORKDIR /lab
 COPY requirements.lock .
 RUN pip install --no-cache-dir --require-hashes -r requirements.lock
